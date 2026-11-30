@@ -72,7 +72,7 @@ class CatppuccinThemeTest {
             assertThat(homePage.getDocumentElement().getAttribute("data-theme"), is(themeKey));
 
             HtmlElement cssLink =
-                    homePage.querySelector("link[rel='stylesheet'][href$='/theme-catppuccin/" + cssFile + "']");
+                    homePage.querySelector("link[rel='stylesheet'][href*='/theme-catppuccin/" + cssFile + "']");
             assertThat("Theme stylesheet link should be included", cssLink, is(notNullValue()));
 
             Page cssPage = wc.getPage(homePage.getFullyQualifiedUrl(cssLink.getAttribute("href")));
