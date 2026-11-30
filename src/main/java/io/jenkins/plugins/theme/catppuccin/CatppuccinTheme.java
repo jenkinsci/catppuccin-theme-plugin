@@ -39,7 +39,7 @@ public abstract class CatppuccinTheme extends ThemeManagerFactory {
                 plugin.baseResourceURL.toURI().resolve(cssFile).toURL().openStream()) {
             return Util.getDigestOf(in).substring(0, 16);
         } catch (IOException | URISyntaxException | IllegalArgumentException e) {
-            return plugin.getVersion();
+            return Util.getDigestOf(plugin.getVersion()).substring(0, 16);
         }
     }
 }
