@@ -48,6 +48,9 @@ public class CatppuccinRootAction implements UnprotectedRootAction {
             rsp.sendError(404);
             return;
         }
+        if (req.getParameter("v") != null) {
+            rsp.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        }
         plugin.doDynamic(req, rsp);
     }
 }

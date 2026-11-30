@@ -2,7 +2,7 @@ package io.jenkins.plugins.theme.catppuccin;
 
 import io.jenkins.plugins.thememanager.ThemeManagerFactoryDescriptor;
 
-public class CatppuccinThemeDescriptor extends ThemeManagerFactoryDescriptor {
+public abstract class CatppuccinThemeDescriptor extends ThemeManagerFactoryDescriptor {
     static final String ID = "catppuccin";
 
     @Override
