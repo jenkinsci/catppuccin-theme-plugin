@@ -1,0 +1,89 @@
+package io.jenkins.plugins.theme.catppuccin;
+
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
+
+import io.jenkins.plugins.thememanager.ThemeManagerFactory;
+import io.jenkins.plugins.thememanager.ThemeManagerPageDecorator;
+import java.util.stream.Stream;
+import org.htmlunit.Page;
+import org.htmlunit.html.HtmlElement;
+import org.htmlunit.html.HtmlForm;
+import org.htmlunit.html.HtmlPage;
+import org.htmlunit.html.HtmlRadioButtonInput;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.jvnet.hudson.test.JenkinsRule;
+import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
+
+@WithJenkins
+class CatppuccinThemeTest {
+
+    private static JenkinsRule j;
+
+    @BeforeAll
+    static void beforeAll(JenkinsRule rule) {
+        j = rule;
+    }
+
+    static Stream<Arguments> themeProvider() {
+        return Stream.of(
+                arguments(
+                        new CatppuccinFrappeTheme(),
+                        "catppuccin-frappe",
+                        "Catppuccin Frappe",
+                        CatppuccinFrappeTheme.CSS),
+                arguments(new CatppuccinLatteTheme(), "catppuccin-latte", "Catppuccin Latte", CatppuccinLatteTheme.CSS),
+                arguments(
+                        new CatppuccinMacchiatoTheme(),
+                        "catppuccin-macchiato",
+                        "Catppuccin Macchiato",
+                        CatppuccinMacchiatoTheme.CSS),
+                arguments(
+                        new CatppuccinMochaTheme(), "catppuccin-mocha", "Catppuccin Mocha", CatppuccinMochaTheme.CSS));
+    }
+
+    @ParameterizedTest(name = "{2}")
+    @MethodSource("themeProvider")
+    void themeIsPresentAndApplies(ThemeManagerFactory theme, String themeKey, String displayName, String cssFile)
+            throws Exception {
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            HtmlPage appearancePage = wc.goTo("manage/appearance/");
+
+            HtmlElement picker =
+                    appearancePage.querySelector(".app-theme-picker__picker[data-theme='" + themeKey + "']");
+            assertThat("Theme picker should be present for " + displayName, picker, is(notNullValue()));
+
+            HtmlRadioButtonInput radio = picker.getFirstByXPath("preceding::input[@type='radio'][1]");
+            assertThat("Theme radio button should be present for " + displayName, radio, is(notNullValue()));
+
+            radio.setChecked(true);
+            HtmlForm form = appearancePage.getFormByName("config");
+            j.submit(form);
+
+            assertThat(ThemeManagerPageDecorator.get().getTheme().getClass(), is(theme.getClass()));
+
+            HtmlPage homePage = wc.goTo("");
+            assertThat(homePage.getDocumentElement().getAttribute("data-theme"), is(themeKey));
+
+            HtmlElement cssLink =
+                    homePage.querySelector("link[rel='stylesheet'][href$='/theme-catppuccin/" + cssFile + "']");
+            assertThat("Theme stylesheet link should be included", cssLink, is(notNullValue()));
+
+            Page cssPage = wc.getPage(homePage.getFullyQualifiedUrl(cssLink.getAttribute("href")));
+            assertThat(cssPage.getWebResponse().getStatusCode(), is(200));
+        }
+    }
+
+    @Test
+    void unknownCssReturnsNotFound() throws Exception {
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            wc.assertFails("theme-catppuccin/nonexistent.css", 404);
+        }
+    }
+}
