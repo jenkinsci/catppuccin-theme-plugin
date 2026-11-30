@@ -1,8 +1,7 @@
 package io.jenkins.plugins.theme.catppuccin;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import io.jenkins.plugins.thememanager.ThemeManagerFactory;
@@ -72,10 +71,16 @@ class CatppuccinThemeTest {
             assertThat(homePage.getDocumentElement().getAttribute("data-theme"), is(themeKey));
 
             HtmlElement cssLink =
-                    homePage.querySelector("link[rel='stylesheet'][href$='/theme-catppuccin/" + cssFile + "']");
+                    homePage.querySelector("link[rel='stylesheet'][href*='/theme-catppuccin/" + cssFile + "']");
             assertThat("Theme stylesheet link should be included", cssLink, is(notNullValue()));
 
-            Page cssPage = wc.getPage(homePage.getFullyQualifiedUrl(cssLink.getAttribute("href")));
+            String href = cssLink.getAttribute("href");
+            assertThat(
+                    "Theme stylesheet link should include version",
+                    href,
+                    matchesPattern(".*/theme-catppuccin/" + cssFile + "\\?v=[0-9a-f]{16}"));
+
+            Page cssPage = wc.getPage(homePage.getFullyQualifiedUrl(href));
             assertThat(cssPage.getWebResponse().getStatusCode(), is(200));
         }
     }

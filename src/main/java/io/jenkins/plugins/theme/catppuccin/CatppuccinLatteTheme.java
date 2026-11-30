@@ -2,24 +2,17 @@ package io.jenkins.plugins.theme.catppuccin;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.Extension;
-import io.jenkins.plugins.thememanager.Theme;
 import io.jenkins.plugins.thememanager.ThemeManagerFactory;
-import java.util.List;
 import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.DataBoundConstructor;
 
-public class CatppuccinLatteTheme extends ThemeManagerFactory {
+public class CatppuccinLatteTheme extends CatppuccinTheme {
 
     static final String CSS = "catppuccin-latte.css";
 
     @DataBoundConstructor
     public CatppuccinLatteTheme() {
         // Stapler
-    }
-
-    @Override
-    public Theme getTheme() {
-        return Theme.builder().withCssUrls(List.of(getCssUrl())).build();
     }
 
     @Extension
