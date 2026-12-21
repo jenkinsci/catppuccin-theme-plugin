@@ -6,6 +6,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import io.jenkins.plugins.thememanager.ThemeManagerFactory;
 import io.jenkins.plugins.thememanager.ThemeManagerPageDecorator;
+import io.jenkins.plugins.thememanager.ThemeSelection;
 import java.util.stream.Stream;
 import org.htmlunit.Page;
 import org.htmlunit.html.HtmlElement;
@@ -58,14 +59,23 @@ class CatppuccinThemeTest {
                     appearancePage.querySelector(".app-theme-picker__picker[data-theme='" + themeKey + "']");
             assertThat("Theme picker should be present for " + displayName, picker, is(notNullValue()));
 
-            HtmlRadioButtonInput radio = picker.getFirstByXPath("preceding::input[@type='radio'][1]");
-            assertThat("Theme radio button should be present for " + displayName, radio, is(notNullValue()));
+            HtmlRadioButtonInput lightRadio = appearancePage.querySelector(
+                    "input[type='radio'][data-theme='" + themeKey + "'][data-theme-role='light']");
+            assertThat("Light theme radio button should be present for " + displayName, lightRadio, is(notNullValue()));
 
-            radio.setChecked(true);
+            HtmlRadioButtonInput darkRadio = appearancePage.querySelector(
+                    "input[type='radio'][data-theme='" + themeKey + "'][data-theme-role='dark']");
+            assertThat("Dark theme radio button should be present for " + displayName, darkRadio, is(notNullValue()));
+
+            lightRadio.setChecked(true);
+            darkRadio.setChecked(true);
             HtmlForm form = appearancePage.getFormByName("config");
             j.submit(form);
 
-            assertThat(ThemeManagerPageDecorator.get().getTheme().getClass(), is(theme.getClass()));
+            ThemeSelection selection = ThemeManagerPageDecorator.get().getTheme();
+            assertThat(selection, is(notNullValue()));
+            assertThat(selection.getLight().getClass(), is(theme.getClass()));
+            assertThat(selection.getDark().getClass(), is(theme.getClass()));
 
             HtmlPage homePage = wc.goTo("");
             assertThat(homePage.getDocumentElement().getAttribute("data-theme"), is(themeKey));
