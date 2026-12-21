@@ -18,6 +18,7 @@ import io.jenkins.plugins.casc.model.CNode;
 import io.jenkins.plugins.casc.model.Mapping;
 import io.jenkins.plugins.thememanager.ThemeManagerFactory;
 import io.jenkins.plugins.thememanager.ThemeManagerPageDecorator;
+import io.jenkins.plugins.thememanager.ThemeSelection;
 import java.util.Objects;
 import jenkins.appearance.AppearanceCategory;
 import jenkins.model.GlobalConfigurationCategory;
@@ -33,10 +34,11 @@ public abstract class AbstractThemeJCasCTest {
     void testConfig(JenkinsConfiguredWithCodeRule j) {
         ThemeManagerPageDecorator decorator = ThemeManagerPageDecorator.get();
 
-        ThemeManagerFactory theme = decorator.getTheme();
+        ThemeSelection theme = decorator.getTheme();
         assertNotNull(theme);
         assertThat(decorator.isDisableUserThemes(), is(true));
-        assertThat(theme, instanceOf(getThemeManagerFactory()));
+        assertThat(theme.getLight(), instanceOf(getThemeManagerFactory()));
+        assertThat(theme.getDark(), instanceOf(getThemeManagerFactory()));
     }
 
     @Test

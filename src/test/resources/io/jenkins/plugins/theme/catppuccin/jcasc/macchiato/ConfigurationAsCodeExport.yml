@@ -1,2 +1,4 @@
 disableUserThemes: true
-theme: "catppuccinMacchiato"
+theme:
+  dark: "catppuccinMacchiato"
+  light: "catppuccinMacchiato"
